@@ -1,0 +1,27 @@
+name: Docker CD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, macOS, ARM64]
+
+    steps:
+      - name: Pull Docker image
+        run: docker pull ${{ secrets.DOCKERHUB_USERNAME }}/hw3-flask:latest
+
+      - name: Remove old container
+        run: docker rm -f hw3-flask || true
+
+      - name: Run new container
+        run: |
+          docker run -d \
+            --name hw3-flask \
+            -p 8000:8000 \
+            ${{ secrets.DOCKERHUB_USERNAME }}/hw3-flask:latest
+
+      - name: Verify deployment
+        run: |
+          sleep 5
+          curl --fail http://127.0.0.1:8000/
